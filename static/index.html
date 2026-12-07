@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Automation &amp; Website Audit Tool</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="header-badge">On-Page SEO Analyzer</div>
+      <h1>Website SEO Audit Dashboard</h1>
+      <p class="subtitle">
+        Enter a public webpage URL to inspect core on-page SEO signals, detect issues by severity,
+        and calculate a transparent score out of 100.
+      </p>
+    </header>
+
+    <main>
+      <section class="search-card" aria-label="Audit URL form">
+        <form id="audit-form" class="audit-form" novalidate>
+          <label for="url-input" class="sr-only">Website URL</label>
+          <input
+            id="url-input"
+            name="url"
+            type="url"
+            placeholder="https://example.com"
+            autocomplete="url"
+            required
+          />
+          <button id="audit-button" type="submit">Run SEO Audit</button>
+        </form>
+        <p class="helper-text">
+          Checks HTTPS, title, meta description, headings, image alt text, links, canonical URL, viewport, and word count.
+        </p>
+      </section>
+
+      <div id="loading-box" class="status-box loading-box hidden" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Fetching webpage and running SEO checks...</span>
+      </div>
+
+      <div id="error-box" class="status-box error-box hidden" role="alert"></div>
+
+      <section id="results-section" class="results-section hidden" aria-label="Audit results">
+        <div class="overview-card">
+          <div id="score-ring" class="score-ring">
+            <span id="score-value" class="score-value">0</span>
+            <span class="score-max">/ 100</span>
+          </div>
+
+          <div class="overview-details">
+            <div class="overview-top">
+              <h2>Audit Summary</h2>
+              <span id="score-label" class="score-label">Pending</span>
+            </div>
+            <p class="meta-line">
+              <strong>Audited URL:</strong>
+              <span id="final-url" class="mono"></span>
+            </p>
+            <div class="overview-stats">
+              <span id="http-status-pill" class="pill">HTTP 200</span>
+              <span id="issues-count-pill" class="pill">0 Issues</span>
+              <span id="deductions-pill" class="pill">0 Points Deducted</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel" aria-label="On-page SEO metrics">
+          <div class="panel-header">
+            <h3>Analyzed SEO Metrics</h3>
+            <span class="panel-note">10 core on-page checks</span>
+          </div>
+          <div id="metrics-grid" class="metrics-grid"></div>
+        </section>
+
+        <div class="two-column-grid">
+          <section class="panel" aria-label="Detected SEO issues">
+            <div class="panel-header">
+              <h3>Detected Issues</h3>
+              <span id="severity-summary" class="panel-note"></span>
+            </div>
+            <div id="issues-list" class="issues-list"></div>
+          </section>
+
+          <section class="panel" aria-label="Practical recommendations">
+            <div class="panel-header">
+              <h3>Recommendations</h3>
+              <span class="panel-note">Based only on detected issues</span>
+            </div>
+            <ol id="recommendations-list" class="recommendations-list"></ol>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
