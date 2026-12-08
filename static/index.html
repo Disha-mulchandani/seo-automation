@@ -4,98 +4,171 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SEO Automation &amp; Website Audit Tool</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <div class="page-wrapper">
-    <header class="header">
-      <div class="header-badge">On-Page SEO Analyzer</div>
-      <h1>Website SEO Audit Dashboard</h1>
-      <p class="subtitle">
-        Enter a public webpage URL to inspect core on-page SEO signals, detect issues by severity,
-        and calculate a transparent score out of 100.
-      </p>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <span class="brand-badge">SEO Audit Platform</span>
+          <h1>Website SEO Audit Dashboard</h1>
+          <p class="subtitle">
+            Inspect live on-page, technical, content, and link signals using real HTML extraction and deterministic scoring.
+          </p>
+        </div>
+        <div class="header-status">
+          <span id="health-pill" class="health-pill health-checking" aria-live="polite">
+            Checking API status...
+          </span>
+        </div>
+      </div>
     </header>
 
-    <main>
-      <section class="search-card" aria-label="Audit URL form">
+    <main class="main-content">
+      <section class="card search-card" aria-label="Run SEO audit">
         <form id="audit-form" class="audit-form" novalidate>
-          <label for="url-input" class="sr-only">Website URL</label>
-          <input
-            id="url-input"
-            name="url"
-            type="url"
-            placeholder="https://example.com"
-            autocomplete="url"
-            required
-          />
-          <button id="audit-button" type="submit">Run SEO Audit</button>
+          <div class="input-group">
+            <label for="url-input" class="input-label">Target Website URL</label>
+            <div class="input-row">
+              <input
+                id="url-input"
+                name="url"
+                type="url"
+                inputmode="url"
+                placeholder="https://example.com"
+                autocomplete="url"
+                maxlength="2048"
+                required
+              />
+              <button id="audit-button" type="submit" class="btn-primary">
+                Run SEO Audit
+              </button>
+            </div>
+          </div>
         </form>
         <p class="helper-text">
-          Checks HTTPS, title, meta description, headings, image alt text, links, canonical URL, viewport, and word count.
+          Public HTTP/HTTPS URLs only. Localhost, private networks, and non-HTML payloads are blocked for safety.
         </p>
+
+        <div id="loading-box" class="status-banner loading-banner hidden" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Validating URL, fetching HTML, and running SEO analysis...</span>
+        </div>
+
+        <div id="error-box" class="status-banner error-banner hidden" role="alert"></div>
       </section>
 
-      <div id="loading-box" class="status-box loading-box hidden" role="status" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Fetching webpage and running SEO checks...</span>
-      </div>
-
-      <div id="error-box" class="status-box error-box hidden" role="alert"></div>
-
-      <section id="results-section" class="results-section hidden" aria-label="Audit results">
-        <div class="overview-card">
-          <div id="score-ring" class="score-ring">
-            <span id="score-value" class="score-value">0</span>
-            <span class="score-max">/ 100</span>
-          </div>
-
-          <div class="overview-details">
-            <div class="overview-top">
-              <h2>Audit Summary</h2>
-              <span id="score-label" class="score-label">Pending</span>
-            </div>
-            <p class="meta-line">
-              <strong>Audited URL:</strong>
-              <span id="final-url" class="mono"></span>
+      <div class="dashboard-layout">
+        <div class="primary-column">
+          <section id="empty-state-card" class="card empty-dashboard" aria-label="Getting started">
+            <h2>Ready to audit a webpage</h2>
+            <p>
+              Submit a public URL above or select a previously saved audit from the history panel to inspect real extracted SEO signals.
             </p>
-            <div class="overview-stats">
-              <span id="http-status-pill" class="pill">HTTP 200</span>
-              <span id="issues-count-pill" class="pill">0 Issues</span>
-              <span id="deductions-pill" class="pill">0 Points Deducted</span>
-            </div>
-          </div>
-        </div>
-
-        <section class="panel" aria-label="On-page SEO metrics">
-          <div class="panel-header">
-            <h3>Analyzed SEO Metrics</h3>
-            <span class="panel-note">10 core on-page checks</span>
-          </div>
-          <div id="metrics-grid" class="metrics-grid"></div>
-        </section>
-
-        <div class="two-column-grid">
-          <section class="panel" aria-label="Detected SEO issues">
-            <div class="panel-header">
-              <h3>Detected Issues</h3>
-              <span id="severity-summary" class="panel-note"></span>
-            </div>
-            <div id="issues-list" class="issues-list"></div>
           </section>
 
-          <section class="panel" aria-label="Practical recommendations">
-            <div class="panel-header">
-              <h3>Recommendations</h3>
-              <span class="panel-note">Based only on detected issues</span>
-            </div>
-            <ol id="recommendations-list" class="recommendations-list"></ol>
+          <section id="results-section" class="results-section hidden" aria-label="SEO audit results">
+            <!-- Overall Score Overview -->
+            <section class="card overview-card" aria-label="Overall SEO score">
+              <div id="score-badge" class="score-dial">
+                <span id="score-value" class="score-number">--</span>
+                <span class="score-denom">/ 100</span>
+              </div>
+
+              <div class="overview-meta">
+                <div class="overview-title-row">
+                  <h2>Audit Overview</h2>
+                  <span id="score-tier-pill" class="tier-pill">Pending</span>
+                </div>
+                <p class="audited-url-line">
+                  <span class="meta-key">Final URL:</span>
+                  <span id="final-url-text" class="mono-text"></span>
+                </p>
+                <div class="overview-pills">
+                  <span id="http-status-pill" class="meta-pill"></span>
+                  <span id="audit-timestamp-pill" class="meta-pill"></span>
+                  <span id="audit-id-pill" class="meta-pill mono-text"></span>
+                  <a id="download-pdf-link" class="btn-secondary hidden" href="#" download>Download PDF</a>
+                </div>
+                <div id="compare-summary" class="compare-summary hidden" aria-live="polite"></div>
+              </div>
+            </section>
+
+            <!-- Four Category Score Cards -->
+            <section aria-label="Category scores">
+              <div class="section-heading">
+                <h3>Category Score Breakdown</h3>
+                <span class="section-note">Normalized across applicable checks</span>
+              </div>
+              <div id="category-grid" class="category-grid"></div>
+            </section>
+
+            <!-- Critical, Warning, and Passed Checks -->
+            <section class="findings-stack" aria-label="Audit findings by severity">
+              <section class="card finding-panel critical-panel" aria-label="Critical issues">
+                <div class="panel-header">
+                  <h3>Critical Issues</h3>
+                  <span id="critical-count-badge" class="count-badge badge-critical">0</span>
+                </div>
+                <div id="critical-list" class="finding-list"></div>
+              </section>
+
+              <section class="card finding-panel warning-panel" aria-label="Warnings and advisories">
+                <div class="panel-header">
+                  <h3>Warnings &amp; Advisories</h3>
+                  <span id="warning-count-badge" class="count-badge badge-warning">0</span>
+                </div>
+                <div id="warning-list" class="finding-list"></div>
+              </section>
+
+              <section class="card finding-panel passed-panel" aria-label="Passed checks">
+                <div class="panel-header">
+                  <h3>Passed Checks</h3>
+                  <span id="passed-count-badge" class="count-badge badge-passed">0</span>
+                </div>
+                <div id="passed-list" class="finding-list"></div>
+              </section>
+            </section>
+
+            <!-- Actionable Recommendations -->
+            <section class="card" aria-label="Actionable recommendations">
+              <div class="panel-header">
+                <h3>Actionable Recommendations</h3>
+                <span id="recommendations-count-badge" class="section-note"></span>
+              </div>
+              <ol id="recommendations-list" class="recommendations-list"></ol>
+            </section>
+
+            <!-- Detailed SEO Analysis -->
+            <section class="card" aria-label="Detailed SEO analysis">
+              <div class="panel-header">
+                <h3>Detailed SEO Analysis</h3>
+                <span class="section-note">Actual extracted values &amp; measured metrics</span>
+              </div>
+              <div id="detailed-grid" class="detailed-grid"></div>
+            </section>
           </section>
         </div>
-      </section>
+
+        <!-- Audit History Sidebar -->
+        <aside class="history-column" aria-label="Recent audit history">
+          <section class="card history-card">
+            <div class="panel-header">
+              <h3>Audit History</h3>
+              <div class="history-actions">
+                <button id="compare-prev-btn" type="button" class="btn-secondary hidden">Compare</button>
+                <button id="refresh-history-btn" type="button" class="btn-secondary">Refresh</button>
+              </div>
+            </div>
+            <div id="history-status" class="history-status">Loading recent audits...</div>
+            <ul id="history-list" class="history-list"></ul>
+          </section>
+        </aside>
+      </div>
     </main>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/js/app.js" defer></script>
 </body>
 </html>
